@@ -3,5 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "RegalCommunity Hub - separate CDC and CDA community administration applications",
-  "workspaces": ["apps/*", "shared/*"]
+  "workspaces": [
+    "apps/*",
+    "shared/*"
+  ],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  }
 }
