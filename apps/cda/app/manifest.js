@@ -1,0 +1,1 @@
+export default function manifest(){return {name:"RegalCommunity Hub – CDA",short_name:"RegalCommunity CDA",start_url:"/",scope:"/",display:"standalone",background_color:"#f1f5f9",theme_color:"#102653",icons:[{src:"/cda-icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]}}
