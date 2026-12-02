@@ -1,0 +1,1 @@
+export default function manifest(){return {name:"RegalCommunity Hub CDC",short_name:"Regal CDC",start_url:"/",scope:"/",display:"standalone",background_color:"#ffffff",theme_color:"#102b50",icons:[{src:"/cdc-icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]}}
