@@ -52,7 +52,7 @@ background: item === "Dashboard" ? "#dbeafe" : "white",
 borderRadius: "8px",
 cursor: "pointer"
 }}>
-{item}
+{item === "Executives" ? <a href="/executives">Executives</a> : item}
 </div>
 ))}
 </aside>
@@ -80,7 +80,7 @@ boxShadow: "0 2px 8px rgba(0,0,0,0.05)"
 }}>
 <p style={{color: "#64748b"}}>{title}</p>
 <h2 style={{margin: 0}}>{value}</h2>
-iys                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 </div>
+</div>
 ))}
 </div>
 
