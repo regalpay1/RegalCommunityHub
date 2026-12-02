@@ -12,6 +12,9 @@ export default function Home() {
   const [groups, setGroups] = useState([]);
   const [cdc, setCdc] = useState("");
   const [rows, setRows] = useState([]);
+  const [search, setSearch] = useState("");
+  const sortedRows = [...rows].sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true}));
+  const visibleRows = sortedRows.map((row,index)=>({row,number:index+1})).filter(({row})=>[row.name,row.address].some(v=>(v||"").toLowerCase().includes(search.trim().toLowerCase())));
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
@@ -116,7 +119,7 @@ export default function Home() {
         </div>
 
         <div className="panel">
-          <label>CDC <select disabled={busy} value={cdc} onChange={e=>{setLoaded(false);setRows([]);setShow(false);setMessage("");setExecCount(null);setCdc(e.target.value);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+          <label>CDC <select disabled={busy} value={cdc} onChange={e=>{setLoaded(false);setRows([]);setShow(false);setMessage("");setExecCount(null);setSearch("");setCdc(e.target.value);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <p role="status">{message || (!ready ? "Checking administrator access…" : "")}</p>
         </div>
         <div className="stats">
@@ -160,6 +163,7 @@ export default function Home() {
 
         <article className="panel" id="cda-management">
           <h3>CDA Management</h3>
+          <div className="cda-search"><label htmlFor="cda-search">Search registered CDAs</label><div><input id="cda-search" type="search" placeholder="Search by name or address" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" onClick={()=>document.getElementById("cda-search").focus()}>Search</button></div><small>{visibleRows.length} of {rows.length} registered CDAs</small></div>
           {show && <form onSubmit={save} style={{display:"grid",gap:12,maxWidth:480}}>
             <h4>{editing ? "Edit CDA" : "Register CDA"}</h4>
             <label>CDA name<input style={{display:"block",width:"100%",padding:10,boxSizing:"border-box"}} required value={name} onChange={e=>setName(e.target.value)} /></label>
@@ -168,7 +172,8 @@ export default function Home() {
             <button disabled={busy} type="button" onClick={()=>setShow(false)}>Cancel</button>
           </form>}
           {loaded && !rows.length && <p>No registered CDAs yet.</p>}
-          {rows.map(row=><div className="activity" key={row.id}><strong>{row.name}</strong><small>{row.address || "No address provided"}</small><button disabled={busy} onClick={()=>openForm(row)}>Edit</button></div>)}
+          {loaded && rows.length>0 && !visibleRows.length && <p>No matching CDAs.</p>}
+          {visibleRows.map(({row,number})=><div className="activity" key={row.id}><strong>{number}. {row.name}</strong><small>{row.address || "No address provided"}</small><button className="compact-edit" disabled={busy} onClick={()=>openForm(row)}>Edit</button></div>)}
           <p>Other dashboard metrics will become available when their modules are connected.</p>
         </article>
         {cdc && loaded && <CdaLeadership key={"leadership-"+cdc} db={db} cdas={rows}/>}
