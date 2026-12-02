@@ -4,3 +4,5 @@
 .phase2 .cda-search{display:grid;gap:6px;margin:12px 0 16px}.phase2 .cda-search>div{display:flex;gap:8px;align-items:center}.phase2 .cda-search input{flex:1;min-width:0;width:100%;padding:10px;border:1px solid #aab5c5;border-radius:8px}.phase2 .cda-search button{width:auto!important;padding:9px 12px!important;flex-shrink:0}
 
 .phase2 .activity.edit-top-right{position:relative;padding-right:76px;min-height:36px}.phase2 .activity.edit-top-right>button.compact-edit{position:absolute;top:12px;right:0;margin:0!important}.phase2 .activity.edit-top-right>strong{overflow-wrap:anywhere}
+
+.phase2 #excos button{width:auto!important;min-width:0!important;max-width:100%!important;justify-self:start;align-self:start;padding:5px 10px!important;font-size:12px!important;line-height:1.4;min-height:32px;border-radius:6px;margin:0!important}.phase2 #excos .activity{gap:6px;padding:12px 0}.phase2 #excos .activity>div,.phase2 #excos .activity>p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:0}.phase2 #excos .forum-reply{width:100%;box-sizing:border-box;padding:8px;border:1px solid #aab5c5;border-radius:6px}.phase2 #excos .exec-form{gap:8px}
