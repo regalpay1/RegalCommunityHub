@@ -2,3 +2,5 @@
 
 .phase2 button.compact-edit{width:auto!important;min-width:56px!important;max-width:max-content!important;justify-self:start;align-self:start;padding:5px 12px!important;font-size:13px!important;line-height:1.4;min-height:32px;border-radius:6px;}
 .phase2 .cda-search{display:grid;gap:6px;margin:12px 0 16px}.phase2 .cda-search>div{display:flex;gap:8px;align-items:center}.phase2 .cda-search input{flex:1;min-width:0;width:100%;padding:10px;border:1px solid #aab5c5;border-radius:8px}.phase2 .cda-search button{width:auto!important;padding:9px 12px!important;flex-shrink:0}
+
+.phase2 .activity.edit-top-right{position:relative;padding-right:76px;min-height:36px}.phase2 .activity.edit-top-right>button.compact-edit{position:absolute;top:12px;right:0;margin:0!important}.phase2 .activity.edit-top-right>strong{overflow-wrap:anywhere}
