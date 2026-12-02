@@ -32,7 +32,7 @@ export default function Home() {
       const membership = await db.from("memberships").select("cdc_id,role").eq("user_id",data.user.id).eq("role","cdc_admin");
       if (membership.error) throw membership.error;
       const ids = membership.data.map(m=>m.cdc_id).filter(Boolean);
-      if (!ids.length) { setReady(true); setMessage("This portal is reserved for CDC administrators. Please use the CDA application."); return; }
+      if (!ids.length) { const ex=await db.from("memberships").select("cdc_id").eq("user_id",data.user.id).eq("role","cdc_executive"); if(ex.error)throw ex.error; if(ex.data.some(m=>m.cdc_id)){window.location.replace("/forum");return;} setReady(true); setMessage("This portal is reserved for CDC administrators. Please use the CDA application."); return; }
       const result = await db.from("cdcs").select("id,name").in("id",ids).order("name");
       if (result.error) { setMessage(result.error.message); return; }
       setGroups(result.data); setCdc(result.data[0]?.id || ""); setReady(true);
