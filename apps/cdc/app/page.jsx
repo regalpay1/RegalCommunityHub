@@ -29,7 +29,11 @@ export default function Home() {
     async function init() {
       const {data, error} = await db.auth.getUser();
       if (error || !data.user) { window.location.replace("/login"); return; }
-      const result = await db.from("cdcs").select("id,name").order("name");
+      const membership = await db.from("memberships").select("cdc_id,role").eq("user_id",data.user.id).eq("role","cdc_admin");
+      if (membership.error) throw membership.error;
+      const ids = membership.data.map(m=>m.cdc_id).filter(Boolean);
+      if (!ids.length) { setReady(true); setMessage("This portal is reserved for CDC administrators. Please use the CDA application."); return; }
+      const result = await db.from("cdcs").select("id,name").in("id",ids).order("name");
       if (result.error) { setMessage(result.error.message); return; }
       setGroups(result.data); setCdc(result.data[0]?.id || ""); setReady(true);
       if (!result.data.length) setMessage("No CDC administrator membership assigned. Contact your administrator.");
@@ -78,6 +82,7 @@ export default function Home() {
     "Settings",
   ];
 
+  if (!ready || !groups.length) return <main className="phase2"><article className="panel"><h2>CDC Administration</h2><p role="status">{message || "Checking administrator access…"}</p><a href="https://regalcommunity-2m4o686gl-regalpay.vercel.app">Open CDA portal</a><p><button onClick={logout}>Sign out</button></p></article></main>;
   return (
     <main className="dashboard phase2">
       <button className="mobile-nav" aria-expanded={nav} onClick={()=>setNav(!nav)}>☰ {nav ? "Close menu" : "Menu"}</button>
