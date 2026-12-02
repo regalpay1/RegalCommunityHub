@@ -1,1 +1,2 @@
 self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
+self.addEventListener("push",e=>{e.waitUntil(self.registration.showNotification("RegalCommunity Hub CDC",{body:"You have a new community update. Open the app to view it.",icon:"/cdc-icon.svg",tag:"cdc-update"}))});self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.openWindow("/"))});
