@@ -1,4 +1,5 @@
 "use client";
+import Alerts from "./financial-alerts";
 import Phase4 from "./phase4-panel";
 import CdaLeadership from "./cda-leadership";
 import AdminPanel from "./admin-panel";
@@ -166,6 +167,7 @@ export default function Home() {
           </article>
         </div>
 
+        {cdc && loaded && <Alerts key={cdc} db={db} cdc={cdc} cdas={rows}/>}
         <article className="panel" id="cda-management">
           <h3>CDA Management</h3>
           <div className="cda-search"><label htmlFor="cda-search">Search registered CDAs</label><div><input id="cda-search" type="search" placeholder="Search by name or address" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" onClick={()=>document.getElementById("cda-search").focus()}>Search</button></div><small>{visibleRows.length} of {rows.length} registered CDAs</small></div>
