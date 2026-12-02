@@ -1,5 +1,6 @@
 "use client";
 import Phase4 from "./phase4-panel";
+import CdaLeadership from "./cda-leadership";
 import AdminPanel from "./admin-panel";
 import ExecutivePanel from "./executive-panel";
 import "./phase2.css";
@@ -170,6 +171,7 @@ export default function Home() {
           {rows.map(row=><div className="activity" key={row.id}><strong>{row.name}</strong><small>{row.address || "No address provided"}</small><button disabled={busy} onClick={()=>openForm(row)}>Edit</button></div>)}
           <p>Other dashboard metrics will become available when their modules are connected.</p>
         </article>
+        {cdc && loaded && <CdaLeadership key={"leadership-"+cdc} db={db} cdas={rows}/>}
         <ExecutivePanel key={"executives-" + cdc} db={db} cdc={cdc} onCount={count=>setExecCount({cdc,count})} />
         {cdc && loaded && <AdminPanel key={cdc} db={db} cdc={cdc} cdas={rows} onStats={s=>setAdminStats({cdc,...s})}/> }
         {cdc && loaded && <Phase4 key={"phase4-"+cdc} db={db} cdc={cdc} cdas={rows}/> }
