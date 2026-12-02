@@ -1,9 +1,63 @@
+"use client";
+import Phase4 from "./phase4-panel";
+import AdminPanel from "./admin-panel";
+import ExecutivePanel from "./executive-panel";
+import "./phase2.css";
+import { useEffect, useState } from "react";
+import { createClient } from "../utils/supabase/client";
+
 export default function Home() {
+  const [db] = useState(() => createClient());
+  const [groups, setGroups] = useState([]);
+  const [cdc, setCdc] = useState("");
+  const [rows, setRows] = useState([]);
+  const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [message, setMessage] = useState("");
+  const [show, setShow] = useState(false);
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [nav, setNav] = useState(false);
+  const [execCount, setExecCount] = useState(null);
+  useEffect(() => {
+    async function init() {
+      const {data, error} = await db.auth.getUser();
+      if (error || !data.user) { window.location.replace("/login"); return; }
+      const result = await db.from("cdcs").select("id,name").order("name");
+      if (result.error) { setMessage(result.error.message); return; }
+      setGroups(result.data); setCdc(result.data[0]?.id || ""); setReady(true);
+      if (!result.data.length) setMessage("No CDC administrator membership assigned. Contact your administrator.");
+    }
+    init().catch(e => setMessage(e.message));
+  }, [db]);
+  async function refresh(id) {
+    setLoaded(false); setRows([]);
+    const result = await db.from("cdas").select("id,name,address").eq("cdc_id",id).order("name");
+    if (result.error) { setMessage(result.error.message); return; }
+    setRows(result.data); setLoaded(true);
+  }
+  useEffect(() => { if (cdc) refresh(cdc).catch(e => setMessage(e.message)); }, [cdc]);
+  function openForm(row) { setEditing(row?.id || null); setName(row?.name || ""); setAddress(row?.address || ""); setShow(true); setMessage(""); }
+  async function save(e) {
+    e.preventDefault(); if (!cdc || !name.trim() || busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const values = {name:name.trim(), address:address.trim() || null};
+      const result = editing ? await db.from("cdas").update(values).eq("id",editing).eq("cdc_id",cdc).select("id").single() : await db.from("cdas").insert({...values,cdc_id:cdc}).select("id").single();
+      if (result.error) throw result.error;
+      setShow(false); setMessage("CDA saved successfully."); await refresh(cdc);
+    } catch(e) { setMessage(e.message); } finally { setBusy(false); }
+  }
+  async function logout() { const {error} = await db.auth.signOut(); if(error) setMessage(error.message); else window.location.replace("/login"); }
+
+  const [adminStats,setAdminStats]=useState(null);
   const stats = [
-    ["Registered CDAs", "48", "Communities under administration"],
-    ["Active Executives", "126", "CDC leadership members"],
-    ["Outstanding Levies", "₦2,450,000", "Across affiliated CDAs"],
-    ["Upcoming Meetings", "3", "Scheduled engagements"],
+    ["Registered CDAs", loaded ? String(rows.length) : "—", "Communities under administration"],
+    ["Active Executives", execCount?.cdc === cdc ? String(execCount.count) : "—", "CDC leadership members"],
+    ["Outstanding Levies", adminStats?.cdc===cdc ? adminStats.balance : "—", "Across affiliated CDAs"],
+    ["Upcoming Meetings", adminStats?.cdc===cdc ? String(adminStats.meetings) : "—", "Scheduled engagements"],
   ];
 
   const menu = [
@@ -21,8 +75,9 @@ export default function Home() {
   ];
 
   return (
-    <main className="dashboard">
-      <aside className="sidebar">
+    <main className="dashboard phase2">
+      <button className="mobile-nav" aria-expanded={nav} onClick={()=>setNav(!nav)}>☰ {nav ? "Close menu" : "Menu"}</button>
+      <aside className={`sidebar ${nav ? "nav-open" : ""}`}>
         <div className="brand">
           <div className="brandmark">R</div>
           <div>
@@ -35,7 +90,7 @@ export default function Home() {
         {menu.map((item, index) => (
           <div className={`nav-item ${index === 0 ? "active" : ""}`} key={item}>
             <span>{["⌂","▦","♙","₦","▣","◉","◆","▤","▥","◌","⚙"][index]}</span>
-            {item}
+            {index >= 1 && index <= 10 ? <a onClick={()=>setNav(false)} href={["", "#cda-management", "#executive-management", "#dues", "#meetings", "#announcements", "#projects", "#documents", "#reports", "#excos", "#settings"][index]} style={{color:"inherit"}}>{item}</a> : item}
           </div>
         ))}
 
@@ -51,7 +106,7 @@ export default function Home() {
             <small>REGALCOMMUNITY HUB / CDC</small>
             <h1>CDC Dashboard</h1>
           </div>
-          <button className="profile">CDC Admin ▾</button>
+          <button className="profile" onClick={logout}>Sign out</button>
         </header>
 
         <div className="welcome">
@@ -59,6 +114,10 @@ export default function Home() {
           <p>Manage CDAs, leadership, community affairs and CDC administration from one place.</p>
         </div>
 
+        <div className="panel">
+          <label>CDC <select disabled={busy} value={cdc} onChange={e=>{setLoaded(false);setRows([]);setShow(false);setMessage("");setExecCount(null);setCdc(e.target.value);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+          <p role="status">{message || (!ready ? "Checking administrator access…" : "")}</p>
+        </div>
         <div className="stats">
           {stats.map(([title, value, note]) => (
             <article className="stat-card" key={title}>
@@ -74,10 +133,10 @@ export default function Home() {
             <h3>Administration Overview</h3>
             <p>Central administration for affiliated Community Development Associations.</p>
             <div className="quick-actions">
-              <button>+ Register CDA</button>
-              <button>+ Create Meeting</button>
-              <button>+ Send Circular</button>
-              <button>View Reports</button>
+              <button disabled={!ready || !cdc || !loaded} onClick={() => openForm()}>+ Register CDA</button>
+              <button onClick={()=>location.hash="meetings"}>+ Create Meeting</button>
+              <button onClick={()=>location.hash="announcements"}>+ Send Circular</button>
+              <button onClick={()=>location.hash="reports"}>View Reports</button>
             </div>
           </article>
 
@@ -98,6 +157,22 @@ export default function Home() {
           </article>
         </div>
 
+        <article className="panel" id="cda-management">
+          <h3>CDA Management</h3>
+          {show && <form onSubmit={save} style={{display:"grid",gap:12,maxWidth:480}}>
+            <h4>{editing ? "Edit CDA" : "Register CDA"}</h4>
+            <label>CDA name<input style={{display:"block",width:"100%",padding:10,boxSizing:"border-box"}} required value={name} onChange={e=>setName(e.target.value)} /></label>
+            <label>Address<input style={{display:"block",width:"100%",padding:10,boxSizing:"border-box"}} value={address} onChange={e=>setAddress(e.target.value)} /></label>
+            <button disabled={busy} type="submit">{busy ? "Saving…" : "Save CDA"}</button>
+            <button disabled={busy} type="button" onClick={()=>setShow(false)}>Cancel</button>
+          </form>}
+          {loaded && !rows.length && <p>No registered CDAs yet.</p>}
+          {rows.map(row=><div className="activity" key={row.id}><strong>{row.name}</strong><small>{row.address || "No address provided"}</small><button disabled={busy} onClick={()=>openForm(row)}>Edit</button></div>)}
+          <p>Other dashboard metrics will become available when their modules are connected.</p>
+        </article>
+        <ExecutivePanel key={"executives-" + cdc} db={db} cdc={cdc} onCount={count=>setExecCount({cdc,count})} />
+        {cdc && loaded && <AdminPanel key={cdc} db={db} cdc={cdc} cdas={rows} onStats={s=>setAdminStats({cdc,...s})}/> }
+        {cdc && loaded && <Phase4 key={"phase4-"+cdc} db={db} cdc={cdc} cdas={rows}/> }
         <footer>RegalCommunity Hub CDC · Powered by Regal Premium Company Limited</footer>
       </section>
     </main>
