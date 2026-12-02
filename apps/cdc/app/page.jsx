@@ -173,7 +173,7 @@ export default function Home() {
           </form>}
           {loaded && !rows.length && <p>No registered CDAs yet.</p>}
           {loaded && rows.length>0 && !visibleRows.length && <p>No matching CDAs.</p>}
-          {visibleRows.map(({row,number})=><div className="activity" key={row.id}><strong>{number}. {row.name}</strong><small>{row.address || "No address provided"}</small><button className="compact-edit" disabled={busy} onClick={()=>openForm(row)}>Edit</button></div>)}
+          {visibleRows.map(({row,number})=><div className="activity edit-top-right" key={row.id}><strong>{number}. {row.name}</strong><small>{row.address || "No address provided"}</small><button className="compact-edit" disabled={busy} onClick={()=>openForm(row)}>Edit</button></div>)}
           <p>Other dashboard metrics will become available when their modules are connected.</p>
         </article>
         {cdc && loaded && <CdaLeadership key={"leadership-"+cdc} db={db} cdas={rows}/>}
