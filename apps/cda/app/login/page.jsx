@@ -25,7 +25,7 @@ export default function LoginPage() {
         password
       });
 
-      setMessage(error ? error.message : "Login successful!");
+      if (error) setMessage(error.message); else window.location.replace("/");
     } catch {
       setMessage("Unable to connect. Please try again.");
     } finally {
