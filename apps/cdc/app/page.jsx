@@ -1,4 +1,5 @@
 "use client";
+import Notifications from "./notifications";
 import Alerts from "./financial-alerts";
 import Phase4 from "./phase4-panel";
 import CdaLeadership from "./cda-leadership";
@@ -167,6 +168,7 @@ export default function Home() {
           </article>
         </div>
 
+        {cdc && loaded && <Notifications key={"notifications-"+cdc} db={db} cdc={cdc}/>}
         {cdc && loaded && <Alerts key={cdc} db={db} cdc={cdc} cdas={rows}/>}
         <article className="panel" id="cda-management">
           <h3>CDA Management</h3>
