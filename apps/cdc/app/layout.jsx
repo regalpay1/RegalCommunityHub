@@ -1,2 +1,1 @@
-import "./globals.css";
-export default function RootLayout({ children }) { return <html lang="en"><body>{children}</body></html>; }
+import "./globals.css";import Install from "./install";export const metadata={title:"RegalCommunity Hub CDC",description:"CDC administration platform",appleWebApp:{capable:true,title:"Regal CDC"}};export default function RootLayout({children}){return <html lang="en"><body>{children}<Install/></body></html>}
