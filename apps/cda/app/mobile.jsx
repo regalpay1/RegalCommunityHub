@@ -1,0 +1,3 @@
+"use client";
+import {useEffect,useState} from "react";
+export default function Mobile(){const [prompt,P]=useState(null),[msg,M]=useState("");useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>M("Mobile installation service unavailable."));const handler=e=>{e.preventDefault();P(e)};window.addEventListener("beforeinstallprompt",handler);return()=>window.removeEventListener("beforeinstallprompt",handler)},[]);return <section>{prompt?<button onClick={async()=>{await prompt.prompt();P(null)}}>Install CDA app</button>:<p style={{fontSize:12}}>To install, open your browser menu and choose Add to Home Screen or Install app, if available.</p>}{msg&&<p>{msg}</p>}</section>}
