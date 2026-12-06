@@ -144,7 +144,7 @@ export default function CommunityApp() {
         const linked = await db.from("residents").select("*").eq("user_id", authData.user.id).maybeSingle();
         if (!alive) return;
         if (linked.error || !linked.data) {
-          setMessage(linkData === false ? "We found more than one resident record for this email. Contact your CDA administrator." : "This account is not linked to a resident record yet. Ask your CDA administrator to register your email, then sign in again after confirming your email address.");
+          setMessage(linkData === "ambiguous" ? "More than one resident record uses this email. Contact your CDA administrator to correct the duplicate." : "This account is not linked to a resident record yet. Ask your CDA administrator to register your email, then sign in again after confirming your email address.");
           setLoading(false); return;
         }
         const community = await db.from("cdas").select("id,name,address").eq("id", linked.data.cda_id).maybeSingle();
