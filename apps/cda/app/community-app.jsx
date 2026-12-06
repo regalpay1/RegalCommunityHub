@@ -132,7 +132,7 @@ export default function CommunityApp() {
       setUser(authData.user);
       const memberships = await db.from("memberships").select("cda_id,role").eq("user_id", authData.user.id).not("cda_id", "is", null);
       const own = memberships.data || [];
-      const adminMembership = own.find((item) => item.cda_id && ["cda_admin", "cda_staff"].includes(item.role));
+      const adminMembership = own.find((item) => item.cda_id && item.role === "cda_admin");
       if (adminMembership) {
         const community = await db.from("cdas").select("id,name,address").eq("id", adminMembership.cda_id).maybeSingle();
         if (!alive) return;
@@ -366,7 +366,7 @@ export default function CommunityApp() {
 
       <footer className="app-footer">RegalCommunity Hub <span>·</span> A product of RegalTech Solutions powered by Regal Premium Company Limited</footer>
     </section>
-    <nav className="mobile-nav" aria-label="Mobile navigation">{nav.slice(0,5).map(([id,label,icon])=><button key={id} onClick={()=>showView(id)} className={view===id?"active":""}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    <nav className="mobile-nav" aria-label="Mobile navigation">{nav.map(([id,label,icon])=><button key={id} onClick={()=>showView(id)} className={view===id?"active":""}><span>{icon}</span><small>{label}</small></button>)}</nav>
     <Dialog spec={dialog} onClose={()=>setDialog(null)} onSave={saveForm} saving={saving} />
   </main>;
 }
