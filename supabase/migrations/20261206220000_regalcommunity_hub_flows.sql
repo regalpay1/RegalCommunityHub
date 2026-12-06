@@ -146,7 +146,8 @@ begin
     from public.cda_dues d
     join public.residents r on r.id = d.resident_id and r.cda_id = d.cda_id
    where d.id = p_due_id
-     and r.user_id = auth.uid();
+     and r.user_id = auth.uid()
+   for update of d;
 
   if not found then
     raise exception 'This charge does not belong to your resident account.';
@@ -210,7 +211,8 @@ begin
   select d.*
     into v_due
     from public.cda_dues d
-   where d.id = p_due_id;
+   where d.id = p_due_id
+   for update;
 
   if not found or not exists (
     select 1 from public.memberships m
