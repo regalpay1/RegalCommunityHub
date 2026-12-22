@@ -111,6 +111,7 @@ export default function Home() {
 
         <div className="welcome">
           <h2>Welcome to RegalCommunity Hub</h2>
+          <a href="/workspace" className="workspace-link">Open upgraded CDC workspace →</a>
           <p>Manage CDAs, leadership, community affairs and CDC administration from one place.</p>
         </div>
 
@@ -178,3 +179,4 @@ export default function Home() {
     </main>
   );
 }
+
