@@ -160,7 +160,6 @@ export default function Workspace(){
   <aside className={menu?"cw-side open":"cw-side"}>
    <div className="cw-brand"><b>R</b><div>RegalCommunity<small>CDC Workspace</small></div></div>
    <nav>{nav.map(([k,n])=><button key={k} className={section===k?"selected":""} onClick={()=>navigate(k)}>{n}{k==="approvals"&&stats.pending>0&&<span>{stats.pending}</span>}</button>)}</nav>
-   <small className="cw-host">Hostinger · CDC</small>
   </aside>
   <main className="cw-main">
    <header><div><small>REGALCOMMUNITY HUB / CDC</small><h1>{title}</h1></div><div className="cw-profile">{roles[role]}<button onClick={async()=>{await db.auth.signOut();window.location.replace("/login");}}>Sign out</button></div></header>
